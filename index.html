@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-AU">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18392b">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
 <title>URBANCARE | Book a Service</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#183528;background:#f3f6f2}*{box-sizing:border-box}
@@ -32,18 +32,85 @@ textarea{resize:vertical;min-height:76px}
 .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0} .admin-tabs button{background:white;border:1px solid #cdddcf;padding:10px 13px;border-radius:8px;font-weight:750;color:#244d35}.admin-tabs button.active{background:#244d35;color:white}
 footer{text-align:center;color:#7b8980;font-size:12px;padding:24px}
 @media(max-width:750px){.grid,.grid.two{grid-template-columns:1fr}header{padding:18px 20px}.card{padding:18px}main{padding:20px 15px 55px}}
+
+/* URBANCARE unified brand treatment – editorial black/white aesthetic. */
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#171b18;background:#f6f7f5}
+body{color:#171b18;background:#f6f7f5}
+header{background:#111514;color:#fff;padding:19px max(24px,calc((100% - 1160px)/2));min-height:94px;border-bottom:1px solid #343a36}
+.brand-logo{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:#fff}
+.brand-logo img{display:block;width:196px;max-width:100%;max-height:48px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
+.brand-logo strong{font-size:27px;letter-spacing:.045em}
+.brand-logo small{color:#bfc5c0;font-weight:650;font-size:9px;letter-spacing:.21em;margin-top:6px}
+.brand-divider{color:#78a586;margin:0 5px}
+.header-right{gap:20px}
+.header-home{color:#dde4df;text-decoration:none;font-size:12px;letter-spacing:.025em}
+.header-home:hover{color:#fff;text-decoration:underline}
+header button{border:1px solid #768177;color:#fff;background:transparent;padding:10px 15px;border-radius:5px;font-size:12px}
+main{max-width:1200px;padding:34px 22px 90px}
+h1,h2,h3{color:#171b18}
+h1{font-size:clamp(29px,4vw,48px);font-weight:790;letter-spacing:-.06em;line-height:1.1}
+h2{font-weight:750;letter-spacing:-.04em}
+p,.muted,small{color:#656d67}
+.eyebrow{color:#59665c;letter-spacing:.19em;font-size:10px;font-weight:800}
+.card{background:#fff;border-color:#e0e2dd;border-radius:10px;box-shadow:0 8px 30px #17221a07}
+.tile,.service,.list-item{background:#fff;border-color:#e2e4df;border-radius:9px}
+.service.selected{border:2px solid #151c17;background:#f1f4f0}
+.btn{background:#171e19;border-color:#171e19;border-radius:6px;min-height:43px}
+.btn.outline{background:#fff;color:#171e19;border-color:#a6b0a7}
+.btn:hover{filter:brightness(1.16)}
+.price{color:#172c1d}
+input,select,textarea{border-color:#cdd1cb;color:#181e1a;border-radius:6px}
+input:focus,select:focus,textarea:focus{outline:2px solid #355c43;outline-offset:1px}
+label{color:#4c564d;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.flow span{color:#1b2720;background:#e7eae5;border-radius:6px}
+.chip{border-radius:5px;color:#243a2a}
+.chip.active,.admin-tabs button.active{background:#171e19;color:#fff;border-color:#171e19}
+.admin-tabs button{border-radius:6px;color:#1c2920}
+#loginScreen{margin-top:-34px}
+.login-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.78fr);gap:clamp(28px,6vw,95px);align-items:center;min-height:560px;padding:70px 0 56px;position:relative}
+.login-hero:before{content:"";position:absolute;z-index:-1;width:53%;height:100%;top:0;left:-24px;background:linear-gradient(115deg,#e7ebe5 0%,#f6f7f5 80%);clip-path:polygon(0 0,100% 0,67% 100%,0 100%)}
+.login-intro h1{font-size:clamp(39px,5.2vw,72px);line-height:1.04;letter-spacing:-.065em;margin:21px 0 24px}
+.login-intro h1 span{color:#6e806f}
+.login-intro>p{font-size:17px;max-width:530px;line-height:1.7;color:#515b52}
+.hero-steps{display:flex;flex-wrap:wrap;gap:9px;margin-top:38px}
+.hero-steps span{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:650;border-top:1px solid #aeb8ae;padding:13px 8px 0 0;margin-right:10px}
+.hero-steps b{font-weight:800;color:#758f7b;font-size:11px}
+.hero-tag{font-size:12px;color:#4b5d50;margin-top:36px;display:flex;align-items:center;gap:9px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#428259}
+.login-card{max-width:none!important;margin:0;padding:clamp(25px,4vw,41px);box-shadow:0 15px 50px #19251b16;border:1px solid #e1e7df}
+.login-card-top{display:flex;justify-content:space-between;align-items:center}
+.login-card-icon{font-size:24px;font-weight:350;color:#879b8c}
+.login-card h2{font-size:31px;margin:16px 0 10px}
+.login-card>p{font-size:14px;margin-bottom:26px}
+.login-card .btn{width:100%}
+.login-card .field{margin-top:23px}
+.login-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid #dce1db;padding:30px 0 40px}
+.login-benefits>div{padding:6px 16px 12px 0}
+.login-benefits span{font-size:10px;letter-spacing:.17em;color:#78877a;font-weight:800}
+.login-benefits strong{display:block;margin-top:13px;font-size:17px;letter-spacing:-.03em}
+.login-benefits p{font-size:13px;line-height:1.6;margin-top:7px;max-width:300px}
+#clientScreen,#adminScreen{padding-top:22px}
+#clientScreen>.card,#adminScreen>.card{margin:20px 0}
+footer{background:#111514;color:#cbd3cc;padding:28px 20px;letter-spacing:.02em}
+@media(max-width:850px){.login-hero{grid-template-columns:1fr;gap:27px;padding:44px 0 36px}.login-hero:before{width:100%;clip-path:none;height:50%}.login-intro h1{font-size:clamp(42px,9vw,65px)}.login-card{max-width:600px!important}.login-benefits{gap:10px}}
+@media(max-width:600px){header{min-height:82px;padding:15px 17px}.brand-logo img{width:162px;max-height:35px}.brand-logo small{font-size:8px;letter-spacing:.13em}.header-home{display:none}.header-right{gap:6px}.login-hero{padding:33px 0}.login-intro h1{font-size:42px}.login-intro>p{font-size:15px}.hero-steps{margin-top:21px}.hero-tag{margin-top:23px}.login-benefits{grid-template-columns:1fr;gap:6px;padding-top:19px}.login-benefits>div{padding:10px 0;border-bottom:1px solid #e2e5e0}.login-card{padding:23px}.login-card h2{font-size:26px}main{padding:23px 15px 50px}#loginScreen{margin-top:-23px}}
 </style>
 </head>
 <body>
-<header><div class="brand">URBANCARE<small>EXTERIOR PROPERTY CARE · BOOKINGS</small></div><div class="row"><span id="sessionLabel" style="font-size:12px;opacity:.85"></span><button id="signout" class="hidden">Sign out</button></div></header>
+<header><a class="brand brand-logo" href="https://urbancare.au/" target="_blank" rel="noopener noreferrer" aria-label="URBANCARE main website"><img src="https://reports.urbancare.au/urbancare-wordmark.png" alt="URBANCARE" onerror="this.style.display='none';this.parentElement.querySelector('strong').style.display='block'"><strong style="display:none">URBANCARE</strong><small>EXTERIOR PROPERTY CARE <span class="brand-divider">/</span> BOOKINGS</small></a><div class="row header-right"><a class="header-home" href="https://urbancare.au/" target="_blank" rel="noopener noreferrer">Main website</a><span id="sessionLabel" style="font-size:12px;opacity:.85"></span><button id="signout" class="hidden">Sign out</button></div></header>
 <main>
 <section id="loginScreen">
-<div class="eyebrow">PRIVATE CLIENT BOOKING PORTAL</div><h1>Your venue. Your services.<br>One simple booking.</h1>
-<p>Your URBANCARE services, agreed pricing and maintenance visits in one secure place. Access with the email address linked to your venue.</p>
-<div class="card" style="max-width:510px"><h2>Sign in with email</h2>
-<p>We'll send you a secure sign-in link. No password needed.</p>
+<div class="login-hero"><div class="login-intro">
+<div class="eyebrow">URBANCARE / CLIENT BOOKINGS</div><h1>Exterior property care.<br><span>Booked simply.</span></h1>
+<p>Your venue. Your approved services. Your agreed pricing. Book URBANCARE maintenance with just a few clicks.</p>
+<div class="hero-steps"><span><b>01</b> Your services</span><span><b>02</b> Choose a time</span><span><b>03</b> Request booking</span></div>
+<div class="hero-tag"><span class="status-dot"></span> Personalized access for URBANCARE clients</div>
+</div>
+<div class="card login-card"><div class="login-card-top"><span class="eyebrow">CLIENT ACCESS</span><span class="login-card-icon" aria-hidden="true">↗</span></div><h2>Welcome back.</h2>
+<p>Sign in using the email assigned to your venue. We'll send a secure link—no password needed.</p>
 <form id="loginForm"><div class="field"><label for="email">Your email address</label><input id="email" type="email" required autocomplete="email" placeholder="you@yourvenue.com.au"></div>
-<button class="btn" type="submit" id="loginButton">Send sign-in link</button></form><p class="muted" style="font-size:12px">Only invited or assigned clients can view services and request appointments.</p><div id="loginStatus" role="status"></div></div>
+<button class="btn" type="submit" id="loginButton">Send sign-in link</button></form><p class="muted" style="font-size:12px">Access is limited to your authorized venues and services.</p><div id="loginStatus" role="status"></div></div></div>
+<div class="login-benefits"><div><span>01 / PRIVATE</span><strong>Only your services</strong><p>View the work and prices arranged for your property.</p></div><div><span>02 / FLEXIBLE</span><strong>Clear availability</strong><p>See offered dates and request the right time.</p></div><div><span>03 / ORGANIZED</span><strong>Everything together</strong><p>Track visits and upcoming maintenance.</p></div></div>
 </section>
 <section id="clientScreen" class="hidden">
 <div class="eyebrow">MY URBANCARE</div><h1>Book your next service</h1><p id="clientIntro">Choose one of your approved services and request a convenient time.</p>
