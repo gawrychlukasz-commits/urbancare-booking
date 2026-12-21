@@ -59,7 +59,12 @@ footer{text-align:center;color:#7b8980;font-size:12px;padding:24px}
 <section id="adminScreen" class="hidden">
 <div class="eyebrow">URBANCARE OPERATIONS</div><h1>Booking management</h1><p>Create client access, assign services and prices, publish available appointments and approve booking requests.</p>
 <div class="admin-tabs"><button data-panel="accounts" class="active">Clients</button><button data-panel="services">Assigned services</button><button data-panel="slots">Availability</button><button data-panel="requests">Booking requests</button></div>
-<div id="admin-accounts" class="card"><h2>Client & venue accounts</h2><div class="grid two">
+<div id="admin-accounts" class="card"><h2>Client & venue accounts</h2>
+<div class="tile" style="margin:14px 0 24px"><h3>Import a client from URBANCARE BPL</h3>
+<p class="muted" style="font-size:13px">Select any client from your existing BPL Client Register. Booking will copy the business name, venue address and contact email. Nothing is sent to the client until you give them login access.</p>
+<div class="row" style="align-items:end"><div class="field" style="flex:1;min-width:220px;margin:0"><label for="bplClientPicker">Select BPL client</label><select id="bplClientPicker"><option value="">Loading BPL clients…</option></select></div><button id="importBplClient" type="button" class="btn" disabled>Import selected client</button></div>
+<p id="bplClientDetail" class="muted" style="font-size:13px"></p><p id="bplImportStatus" role="status"></p>
+</div><div class="grid two">
 <div><h3>Create client venue</h3><form id="accountForm">
 <div class="field"><label>Business / client name</label><input name="name" required maxlength="160" placeholder="Client business"></div>
 <div class="field"><label>Venue name</label><input name="venue" required maxlength="180" placeholder="Venue"></div>
@@ -84,7 +89,7 @@ footer{text-align:center;color:#7b8980;font-size:12px;padding:24px}
 <script>
 const sb=window.supabase.createClient('https://ysztlxvekbnqoikkvuii.supabase.co','sb_publishable_HJyktcNs6Cil-rzOckfBAQ_HxrsV_Ji',{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let user=null,isAdmin=false,accounts=[],members=[],services=[],slots=[],requests=[],chosenService=null,chosenSlot=null;
+let user=null,isAdmin=false,accounts=[],members=[],services=[],slots=[],requests=[],bplClients=[],chosenService=null,chosenSlot=null;
 const money=n=>n===null||n===undefined?'Price on request':new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(Number(n));
 const dateTime=s=>new Intl.DateTimeFormat('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'}).format(new Date(s));
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,21 +185,76 @@ document.querySelectorAll('.admin-tabs button').forEach(button=>button.onclick=(
  for(const name of ['accounts','services','slots','requests'])$('admin-'+name).classList.toggle('hidden',button.dataset.panel!==name);
 });
 async function loadAdmin(){
- const [a,m,s,t,r]=await Promise.all([
+ const [a,m,s,t,r,bpl]=await Promise.all([
  sb.from('booking_accounts').select('*').order('created_at',{ascending:false}),
  sb.from('booking_members').select('*'),
  sb.from('booking_services').select('*').order('created_at',{ascending:false}),
  sb.from('booking_slots').select('*').order('start_at',{ascending:true}).limit(300),
- sb.from('booking_requests').select('*').order('created_at',{ascending:false}).limit(300)
+ sb.from('booking_requests').select('*').order('created_at',{ascending:false}).limit(300),
+ sb.from('clients').select('id,business_name,trading_name,legal_billing_entity,contact_name,email,accounts_email,phone,site_address,billing_address,is_active').order('business_name').limit(1000)
  ]);
  for(const x of [a,m,s,t,r])if(x.error){notify('adminStatus','Load failed: '+x.error.message,true);return}
  accounts=a.data||[];members=m.data||[];services=s.data||[];slots=t.data||[];requests=r.data||[];
+ if(bpl.error){bplClients=[];notify('bplImportStatus','Cannot load BPL client register: '+bpl.error.message,true)}
+ else{bplClients=bpl.data||[];notify('bplImportStatus',bplClients.length+' clients available from BPL.')}
+ refreshBplClientPicker();
  for(const select of document.querySelectorAll('[data-account-select]')){
   const prior=select.value;select.replaceChildren(new Option('— Choose venue —',''),...accounts.map(a=>new Option(a.venue+' · '+a.name,a.id)));
   if(accounts.some(a=>a.id===prior))select.value=prior;
  }
  renderAdmin();
 }
+function refreshBplClientPicker(){
+ const picker=$('bplClientPicker'),prior=picker.value;
+ const ordered=[...bplClients].sort((a,b)=>Number(b.is_active)-Number(a.is_active)||String(a.business_name||'').localeCompare(String(b.business_name||'')));
+ picker.replaceChildren(new Option('— Choose client from BPL —',''));
+ for(const c of ordered){
+  const matching=accounts.find(a=>a.bpl_client_id===c.id);
+  const label=(c.business_name||'Unnamed client')+
+    (c.is_active?'':' · Inactive in BPL')+
+    (matching?' · Already imported':'');
+  picker.add(new Option(label,c.id));
+ }
+ if(bplClients.some(c=>c.id===prior))picker.value=prior;
+ updateBplClientSelection();
+}
+function updateBplClientSelection(){
+ const client=bplClients.find(c=>c.id===$('bplClientPicker').value);
+ const already=accounts.find(a=>a.bpl_client_id===client?.id);
+ const button=$('importBplClient');button.disabled=!client||!!already;
+ const text=$('bplClientDetail');
+ if(!client){text.textContent='Choose a client to see the contact and venue details that will be imported.';return}
+ text.textContent=[
+  'Venue: '+(client.trading_name||client.business_name||'Not supplied'),
+  'Address: '+(client.site_address||client.billing_address||'Not supplied'),
+  'Contact: '+(client.contact_name||'Not supplied'),
+  'Email: '+(client.email||client.accounts_email||'Not supplied'),
+  already?'Already imported as '+already.venue+'.': 'Importing will not send an email, create a login or copy service pricing.'
+ ].join('  ·  ');
+}
+$('bplClientPicker').addEventListener('change',updateBplClientSelection);
+$('importBplClient').addEventListener('click',async()=>{
+ const c=bplClients.find(c=>c.id===$('bplClientPicker').value);
+ if(!c||!isAdmin)return;
+ const existing=accounts.find(a=>a.bpl_client_id===c.id);
+ if(existing)return notify('bplImportStatus','This client is already imported.',true);
+ const button=$('importBplClient');button.disabled=true;
+ notify('bplImportStatus','Importing client…');
+ const name=String(c.business_name||'').trim();
+ const venue=String(c.trading_name||c.business_name||'').trim();
+ const address=String(c.site_address||c.billing_address||'').trim();
+ if(name.length<2||venue.length<2){notify('bplImportStatus','BPL client name or venue name is missing. Complete the client in BPL first.',true);button.disabled=false;return}
+ const {data,error}=await sb.from('booking_accounts').insert({
+  bpl_client_id:c.id,name:name.slice(0,160),venue:venue.slice(0,180),address:address.slice(0,300)
+ }).select('id').single();
+ if(error){notify('bplImportStatus','Could not import: '+error.message,true);button.disabled=false;return}
+ await loadAdmin();
+ const select=$('memberForm').elements.account_id;
+ select.value=data.id;
+ $('memberForm').elements.email.value=String(c.email||c.accounts_email||'').trim();
+ notify('bplImportStatus','Imported '+name+'. The email has been prefilled under Give a client email access — review it and click Give access when ready.');
+ button.disabled=true;
+});
 function renderAdmin(){
  const box=$('accountList');box.replaceChildren();
  for(const a of accounts){
